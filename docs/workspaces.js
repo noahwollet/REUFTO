@@ -3,13 +3,13 @@
 const priorOverview=overview,priorNavItems=navItems,priorSidebar=sidebarNavigation,priorSections=sectionNavigation,priorSettings=settingsView,priorRecords=examView;
 function trainerCurrent(){return trainerRecord?.data&&trainerEmail===me().email?trainerRecord:app.instructor}
 function trainerSteps(r){const t=r?.data||{},s=r?.summary||{};return `<div class="qualification-steps">${[['1','Complete the trainer course',s.course||'Course incomplete',`${s.completedModules||0} of ${s.totalModules||8} lessons completed`],['2','Submit the written test',s.test||'Not submitted','30 questions and five written cases'],['3','Admin review',s.test==='Approved'?'Written test approved':s.test==='Not approved'?'Not approved':s.test==='Awaiting Admin review'?'Awaiting Admin review':'Test not submitted','Your grade is visible only to Admins'],['4','Practical verification and appointment',t.appointment?'Approved FTO':'Not approved to train','Attendance, observed assessments and mentored shifts']].map(([n,title,status,detail])=>`<section class="qualification-step"><span class="step-number">${n}</span><div><h3>${esc(title)}</h3><strong>${esc(status)}</strong><p>${esc(detail)}</p></div></section>`).join('')}</div>`}
-overview=function(){if(me().role==='trainer'){const r=trainerCurrent(),t=r?.data||{};return heading('Your trainer workspace','Welcome, '+me().name.split(' ')[0],'Your qualification, your course, and your assigned trainees.')+trainerSteps(r)+card('Your next step',`<p>${t.appointment?'Your FTO appointment is recorded. Open an assigned trainee to continue their training.':'Your trainer workspace is ready. Complete your course and submit the written test for Admin review before independent FTO approval.'}</p>${button(t.activeExam?'Resume my trainer test':'Open my trainer course',"go('FTO academy')",'primary')}`)+card('Assigned trainees',app.people.length?app.people.map(p=>row(p.name,p.license+' · '+(app.enrollments[p.id].readiness.status||'Training'),button('Open trainee',`reuSelect(${arg(p.id)},'Training hub')`))).join(''):empty('No trainee assigned yet. You can complete your trainer course and test now.'));}if(mine()){if(!person())return heading('Your trainee workspace','Welcome, '+me().name.split(' ')[0],'Your account needs a linked trainee profile. Contact an Admin.');const d=data(),o=d.onboarding||{items:{}};return heading('Your trainee workspace','Welcome, '+me().name.split(' ')[0],'Follow your FTO steps below. Your completed submissions stay with your own record.')+traineePathSteps()+card('Your next step',!o.clearance?`<p>Complete HR orientation and your one-on-one pre-ride requirements with the Training Officer.</p>${button('View my pre-ride steps',"go('Onboarding')",'primary')}`:!d.assignment?'<p>You are cleared for your first ride. An Admin will assign your approved FTO and schedule.</p>':`<p>Your FTO: <strong>${esc(d.assignment.ftoName)}</strong></p>${button('Open my training day',"go('Training hub')",'primary')}${button('Complete my shift forms',"go('Shift workspace')")}`)+card('My pre-ride checklist',Object.entries(app.workflow.onboarding).map(([k,v])=>row(v,o.items[k]?'Completed':'Pending',badge(o.items[k]?'Complete':'Pending',o.items[k]?'green':'amber'))).join(''));}return priorOverview()+card('Trainer qualification reviews',`<p>Review course progress, written test submissions, practical evidence and FTO approval.</p>${button('Open trainer qualification',"go('FTO academy')",'primary')}`)};
+overview=function(){if(me().role==='trainer'){const r=trainerCurrent(),t=r?.data||{};return heading('Your trainer workspace','Welcome, '+me().name.split(' ')[0],t.appointment?'Open an assigned trainee to see their daily PQS.':'Complete your REU FTO course and get Training Officer approval.')+(!t.appointment?trainerSteps(r):'')+card('Your next step',`<p>${t.appointment?'Your FTO appointment is recorded. Open an assigned trainee to continue their training.':'Your trainer workspace is ready. Complete your course and submit the written test for Admin review before independent FTO approval.'}</p>${button(t.activeExam?'Resume my trainer test':'Open my trainer course',"go('FTO academy')",'primary')}`)+card('Assigned trainees',app.people.length?app.people.map(p=>row(p.name,p.license+' · '+(app.enrollments[p.id].readiness.status||'Training'),button('Open daily PQS',`reuSelect(${arg(p.id)},'Daily PQS')`,'primary'))).join(''):empty('No trainee assigned yet. You can complete your trainer course and test now.'));}if(mine()){if(!person())return heading('Your trainee workspace','Welcome, '+me().name.split(' ')[0],'Your account needs a linked trainee profile. Contact an Admin.');const d=data(),o=d.onboarding||{items:{}};return heading('Your trainee workspace','Welcome, '+me().name.split(' ')[0],'Follow your FTO steps below. Your completed submissions stay with your own record.')+traineePathSteps()+card('Your next step',!o.clearance?`<p>Complete HR orientation and your one-on-one pre-ride requirements with the Training Officer.</p>${button('View my pre-ride steps',"go('Onboarding')",'primary')}`:!d.assignment?'<p>You are cleared for your first ride. An Admin will assign your approved FTO and schedule.</p>':`<p>Your FTO: <strong>${esc(d.assignment.ftoName)}</strong></p>${button('Open my daily PQS',"go('Daily PQS')",'primary')}${button('Complete my shift forms',"go('Shift workspace')")}`)+card('My pre-ride checklist',Object.entries(app.workflow.onboarding).map(([k,v])=>row(v,o.items[k]?'Completed':'Pending',badge(o.items[k]?'Complete':'Pending',o.items[k]?'green':'amber'))).join(''));}return priorOverview()+card('Trainer qualification reviews',`<p>Review course progress, written test submissions, practical evidence and FTO approval.</p>${button('Open trainer qualification',"go('FTO academy')",'primary')}`)};
 function traineePathSteps(){const d=data();return `<div class="qualification-steps">${[['1','HR orientation and release',d.onboarding?.items?.hrRelease],['2','One-on-one pre-ride requirements',d.onboarding?.clearance],['3','Approved FTO and schedule',d.assignment],['4','Training days, PQS and shift forms',d.testRecommendation],['5','Final test-out and release',d.release]].map(([n,title,done])=>`<section class="qualification-step"><span class="step-number">${n}</span><div><h3>${esc(title)}</h3>${badge(done?'Complete':'Upcoming',done?'green':'')}</div></section>`).join('')}</div>`}
 navItems=function(){const items=priorNavItems();if(mine())items.push(['Onboarding','people']);return items};
 sidebarNavigation=function(){if(mine())return [['Overview','My home','grid'],['Onboarding','My FTO steps','path'],['Training hub','My training day','book'],['Shift workspace','My shift paperwork','shift'],['Shift calendar','My calendar','shift'],['Resources','Resources','file']].map(([key,label,i])=>`<button class="${page===key?'active':''}" onclick="go(${arg(key)})">${icon(i)}${esc(label)}</button>`).join('');if(me().role==='trainer')return [['Overview','Trainer home','grid'],['FTO academy','My course and test','book'],...(app.people.length?[['Training hub','Assigned trainee training','path'],['Shift workspace','Shift evaluations','shift'],['Daily PQS','Daily PQS signoffs','check'],['Skills and PQS','Skill sheets','check'],['Shift calendar','Calendar','shift'],['Concerns','Training concerns','shield']]:[]),['Resources','Resources','file']].map(([key,label,i])=>`<button class="${page===key?'active':''}" onclick="go(${arg(key)})">${icon(i)}${esc(label)}</button>`).join('');return priorSidebar()};
 sectionNavigation=function(){if(page==='FTO academy')return `<nav class="section-navigation">${button('← Home',"go('Overview')")}</nav>`;return priorSections()};
 getInstructor=async function(email){trainerEmail=email;trainerRecord=null;try{const r=await request('/instructor/'+encodeURIComponent(email));if(trainerEmail!==email)return;trainerRecord=r;if(me().role==='trainer'&&email===me().email)app.instructor=r;if(['FTO academy','Overview'].includes(page))render()}catch(e){if(trainerEmail===email){trainerRecord={error:e.message};render()}}};
-ftoView=function(){const members=admin()?(app.settings.members||[]).filter(m=>(m.roles||[m.role]).includes('trainer')&&m.active!==false):[{email:me().email,name:me().name}];if(!trainerEmail&&members.length){trainerEmail=members[0].email;if(me().role==='trainer')trainerRecord=app.instructor;getInstructor(trainerEmail)}const t=trainerRecord?.data,r=trainerRecord;return heading(admin()?'Trainer oversight':'My trainer qualification',admin()?'Trainer course and approval':'My course and written test','Course completion, test review and FTO appointment are separate recorded steps.',admin()&&members.length?`<select aria-label="Trainer" onchange="getInstructor(this.value)">${members.map(m=>`<option value="${esc(m.email)}" ${m.email===trainerEmail?'selected':''}>${esc(m.name||m.email)}</option>`).join('')}</select>`:'')+(!members.length?empty('Add an FTO role in People and access to start a trainer qualification record.'):r?.error?empty(r.error):!t?empty('Loading trainer qualification…'):trainerSteps(r)+card('Course and assessment actions',`<p>Eight course modules · 16 verified attendance hours · two mentored shifts · observed teaching and evaluation · Admin appointment.</p><div class="actions">${me().role==='trainer'?`<button class="primary" ${!t.activeExam&&Object.keys(t.lessons||{}).length<app.catalog.ftoModules.length?'disabled':''} onclick="instructorExam()">${t.activeExam?'Resume my written test':'Start my written test'}</button>${!t.activeExam&&Object.keys(t.lessons||{}).length<app.catalog.ftoModules.length?'<p class="small">Complete all course lessons to unlock the written test.</p>':''}`:button('Verify attendance and practical evidence','instructorAssessment()')}${admin()?button('Record FTO appointment','appointInstructor()','primary'):''}</div>`)+card(admin()?'Written test submissions — Admin only':'My written test status',(t.examAttempts||[]).length?t.examAttempts.slice().reverse().map(e=>row(datetime(e.at),admin()?e.review?`${e.review.points} / ${e.review.total} · ${e.review.decision}`:e.bank?`${e.mcPoints} / 30 multiple choice · Written cases await your scoring`:'Historical assessment; new Form A review required':e.status||'Awaiting Admin review',admin()&&e.bank?button('Read, score and decide',`reviewTrainerWritten(${arg(e.id)})`):'')).join(''):empty('No written test submitted yet.'))+(admin()&&t.examAttempts.length?card('Reassessment',button('Authorize another written attempt','authorizeTrainerRetake()')):''))+`<div class="cards">${app.catalog.ftoModules.map(m=>`<section class="card lesson-card"><div class="eyebrow">${m.hours} COURSE HOURS</div><h2>${esc(m.title)}</h2><p>${esc(m.exercise)}</p><div class="wide-label">${badge(ftoLessonStatus(t?.lessons?.[m.id]),t?.lessons?.[m.id]?.verification?'green':'amber')}${button(admin()&&t&&trainerEmail!==me().email&&!t?.lessons?.[m.id]?.verification?'Open and verify lesson':'Open lesson',`openFtoLesson(${arg(m.id)})`)}</div></section>`).join('')}</div>`+courseDownloads()};
+ftoView=function(){const members=admin()?(app.settings.members||[]).filter(m=>(m.roles||[m.role]).includes('trainer')&&m.active!==false):[{email:me().email,name:me().name}];if(!trainerEmail&&members.length){trainerEmail=members[0].email;if(me().role==='trainer')trainerRecord=app.instructor;getInstructor(trainerEmail)}const t=trainerRecord?.data,r=trainerRecord;return heading(admin()?'Trainer oversight':'My trainer qualification',admin()?'FTO course and approval':'My REU FTO course','Work through the lessons and practice exercises with your REU instructor, then submit the written test for review.',admin()&&members.length?`<select aria-label="Trainer" onchange="getInstructor(this.value)">${members.map(m=>`<option value="${esc(m.email)}" ${m.email===trainerEmail?'selected':''}>${esc(m.name||m.email)}</option>`).join('')}</select>`:'')+(admin()?`<div class="actions">${button('Add FTO account',"memberForm(undefined,'trainer')",'primary')}</div>`:'')+(!members.length?empty('Add an FTO account to start a trainer qualification record.'):r?.error?empty(r.error):!t?empty('Loading trainer qualification…'):trainerSteps(r)+card('Course and assessment actions',`<p>Eight course modules · 16 verified attendance hours · two mentored shifts · observed teaching and evaluation · Admin appointment.</p><div class="actions">${me().role==='trainer'?`<button class="primary" ${!t.activeExam&&Object.keys(t.lessons||{}).length<app.catalog.ftoModules.length?'disabled':''} onclick="instructorExam()">${t.activeExam?'Resume my written test':'Start my written test'}</button>${!t.activeExam&&Object.keys(t.lessons||{}).length<app.catalog.ftoModules.length?'<p class="small">Complete all course lessons to unlock the written test.</p>':''}`:button('Verify attendance and practical evidence','instructorAssessment()')}${admin()?button('Record FTO appointment','appointInstructor()','primary'):''}</div>`)+card(admin()?'Written test submissions — Admin only':'My written test status',(t.examAttempts||[]).length?t.examAttempts.slice().reverse().map(e=>row(datetime(e.at),admin()?e.review?`${e.review.points} / ${e.review.total} · ${e.review.decision}`:e.bank?`${e.mcPoints} / 30 multiple choice · Written cases await your scoring`:'Historical assessment; new Form A review required':e.status||'Awaiting Admin review',admin()&&e.bank?button('Read, score and decide',`reviewTrainerWritten(${arg(e.id)})`):'')).join(''):empty('No written test submitted yet.'))+(admin()&&t.examAttempts.length?card('Reassessment',button('Authorize another written attempt','authorizeTrainerRetake()')):''))+courseDownloads()+`<div class="cards">${app.catalog.ftoModules.map(m=>`<section class="card lesson-card"><div class="eyebrow">${m.hours} COURSE HOURS</div><h2>${esc(m.title)}</h2><p>${esc(m.exercise)}</p><div class="wide-label">${badge(ftoLessonStatus(t?.lessons?.[m.id]),t?.lessons?.[m.id]?.verification?'green':'amber')}${button(admin()&&t&&trainerEmail!==me().email&&!t?.lessons?.[m.id]?.verification?'Open and verify lesson':'Open lesson',`openFtoLesson(${arg(m.id)})`)}</div></section>`).join('')}</div>`};
 let trainerExamModel=null,trainerExamQueue=Promise.resolve(),trainerExamTimer=null;
 function examValues(form){const v=formValues(form);return {attemptId:trainerExamModel.id,answers:Object.fromEntries(trainerExamModel.questions.filter(q=>v[q.id]!==undefined).map(q=>[q.id,Number(v[q.id])])),responses:Object.fromEntries(trainerExamModel.cases.map(q=>[q.id,v[q.id]||''])),signature:v.signature||'',declaration:v.declaration==='on'}}
 function queueTrainerDraft(values){trainerExamQueue=trainerExamQueue.catch(()=>{}).then(async()=>{const r=await request('/instructor/'+encodeURIComponent(me().email),'POST',{...values,etag:trainerRecord.etag,action:'save-written'});trainerRecord.etag=r.etag;const f=document.querySelector('#activeForm');if(f&&JSON.stringify(examValues(f))===JSON.stringify(values)){f.dataset.dirty='false';const progress=f.querySelector('.form-progress');if(progress)progress.textContent='Test draft saved. Submit for Admin review when finished.';}const s=document.getElementById('trainerSaveStatus');if(s)s.textContent='Saved to the website at '+new Date().toLocaleTimeString();});return trainerExamQueue}
@@ -35,3 +35,104 @@ function archiveFolderForm(){if(!admin())return;showModal('Google Drive archive 
 examView=function(){const html=priorRecords();if(!admin())return html;return html+card('Long-term archive',`<p>Download the complete packet, upload it to your Google Drive archive and check that the saved copy opens before clearing online paperwork.</p>${app.settings.archiveFolder?`<a class="button" href="${esc(app.settings.archiveFolder)}" target="_blank" rel="noopener noreferrer">Open Google Drive archive ↗</a>`:button('Set Google Drive archive folder','archiveFolderForm()')}`)};
 
 async function saveTrainerDraftNow(){clearTimeout(trainerExamTimer);try{await queueTrainerDraft(examValues($('#activeForm')));toast('Test draft saved')}catch(e){$('#formError').textContent=e.message}}
+
+// The daily PQS is the main workspace for trainees and their FTOs.
+let pqsSelectedDay=null;
+function showPqsDay(phase){
+ pqsSelectedDay={id:selected,phase};
+ render();
+}
+
+function pqsDayStatus(d,phase){
+ if(d.release?.effectiveDate || d.phaseReviews?.some(review=>review.phase===phase&&review.decision==='Advance'))return 'Completed';
+ if(phase===d.currentPhase)return 'Current';
+ if(phase<d.currentPhase)return 'Earlier phase';
+ return 'Upcoming';
+}
+
+function renderPqsTasks(tasks,shifts){
+ const latest=new Map();
+ const trainee=mine();
+ for(const shift of shifts.slice().reverse()){
+  if(!shift.dailyPqs||!['Submitted','Signed','Reviewed'].includes(shift.dailyPqs.status))continue;
+  for(const item of shift.dailyPqs.rows||[]){
+   if(trainee||item.outcome)latest.set(item.id,item);
+  }
+ }
+ const groups=new Map();
+ for(const task of tasks){
+  const group=task.group||'Training tasks';
+  if(!groups.has(group))groups.set(group,[]);
+  groups.get(group).push(task);
+ }
+ const progress=tasks.filter(task=>{
+  const item=latest.get(task.id);
+  return trainee?(item?.shown||item?.practiced):item?.outcome==='Demonstrated';
+ }).length;
+ return `<p>${progress} of ${tasks.length} ${trainee?'tasks logged as shown or practiced':'tasks demonstrated on signed or reviewed checklists'}.</p>
+ ${[...groups].map(([name,items],i)=>`<details class="details pqs-group" ${i===0?'open':''}><summary>${esc(name)} <small>${items.length} tasks</small></summary><ul>${items.map(task=>{
+  const last=latest.get(task.id);
+  const status=trainee?(last?[last.shown?'Shown':'',last.practiced?'Practiced':''].filter(Boolean).join(' · ')||'No exposure logged':'Not logged'):(last?.outcome||'Awaiting observation');
+  return `<li><span>${esc(task.title)}</span>${badge(status,trainee?(last?.shown||last?.practiced?'green':''):(last?.outcome==='Demonstrated'?'green':''))}</li>`;
+ }).join('')}</ul></details>`).join('')}`;
+}
+
+function pqsShiftActions(s,d){
+ const checklist=s.dailyPqs?.status;
+ let label='View daily PQS';
+ if(!d.release){
+  if(mine()&&(!checklist||['Draft','Returned'].includes(checklist)))label='Fill out daily PQS';
+  if(!mine()&&checklist==='Submitted'&&(admin()||s.evaluator===me().email))label='Review and sign PQS';
+ }
+ const pq=button(label,`openDailyPqs(${arg(s.id)})`,'primary');
+ if(mine())return pq+
+  button('Response / driving log',`responseForm(${arg(s.id)},'response')`)+
+  button('Evaluate my FTO',`responseForm(${arg(s.id)},'feedback')`);
+ const edit=s.status==='Draft'&&s.evaluator===me().email&&!d.release;
+ const evaluation=edit?
+  button('Edit evaluation',`openShift(${arg(s.id)})`)+button('Sign and submit evaluation',`submitShift(${arg(s.id)})`):
+  s.status==='Draft'?'':button('View evaluation',`viewShift(${arg(s.id)})`);
+ return pq+evaluation+button('Response / driving log',`viewResponseLog(${arg(s.id)})`);
+}
+
+function pqsWorkspace(){
+ const p=person(),d=data();
+ if(!p||!d)return empty('Select a trainee to open their PQS.');
+ const definitions=app.catalog.dailyPqs.phases;
+ const phase=definitions.find(x=>x.phase===(pqsSelectedDay?.id===p.id?pqsSelectedDay.phase:d.currentPhase))||definitions[0];
+ const shifts=live(d.shifts).filter(s=>s.phase===phase.phase).sort((a,b)=>b.start.localeCompare(a.start));
+ const taskList=phase.items.filter(item=>item.levels.includes(p.license));
+ const book=app.catalog.trainingBinders?.[p.license];
+ const chapter=book?.phases?.[phase.phase-1];
+ const dayName=i=>['Day 1','Day 2','Day 3','Days 4–7','Day 8+'][i-1]||`Phase ${i}`;
+ const name=chapter?.title?.replace(/^DAY[S]?\s+[\d+\-–]+\s*[–—-]\s*/i,'')||phase.title;
+ const state=pqsDayStatus(d,phase.phase);
+ const dayButtons=definitions.map(x=>{
+  const status=pqsDayStatus(d,x.phase);
+  return `<button type="button" ${x.phase===phase.phase?'aria-current="true"':''} onclick="showPqsDay(${x.phase})"><strong>${dayName(x.phase)}</strong><span>${esc(status)}</span></button>`;
+ }).join('');
+ const shiftContent=shifts.length?shifts.map(s=>{
+  const statuses=reuFormList(s).filter(f=>!mine()||f.type!=='shift').map(f=>`${f.label}: ${f.record?.status||'Not started'}`).join(' · ');
+  return `<section class="pqs-shift"><h3>${esc(date(s.start))}</h3><p>${esc(statuses)}</p><div class="actions">${pqsShiftActions(s,d)}</div></section>`;
+ }).join(''):empty('No shift records for this phase yet. The FTO creates a record before daily paperwork can be entered.');
+ const advance=!mine()&&!d.release&&phase.phase===d.currentPhase?`<details class="details"><summary>Phase advancement</summary>${rec().phaseBlockers?.length?`<ul>${rec().phaseBlockers.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'<p>The phase checks are complete.</p>'}${button('Record phase decision',`decision('fto-advance','Confirm demonstrated competence','Document completed tasks and observed performance.')`)}</details>`:'';
+ const newShift=!mine()&&!d.release&&phase.phase===d.currentPhase?button('Create shift record','openShift()'):'';
+ return heading('Training workspace',mine()?'My daily PQS':`${p.name} · Daily PQS`,`${p.license} · ${reuStatus()}`,mine()?'':selectPerson())+
+  `<nav class="pqs-days" aria-label="Training phases">${dayButtons}</nav>`+
+  card(esc(dayName(phase.phase)+' · '+name),`<p>${badge(state,state==='Completed'?'green':'')}${chapter?.focus?` ${esc(chapter.focus)}`:''}</p>${chapter?.role?`<p><strong>Trainee role:</strong> ${esc(chapter.role)}</p>`:''}${chapter?.page?`<p>Use page ${chapter.page} of the ${esc(book.title)}.</p>`:''}<div class="actions">${button('Shift paperwork',"go('Shift workspace')")}${!mine()?button('Skill sheets',"go('Skills and PQS')")+button('Training concerns',"go('Concerns')"):''}${button('Calendar',"go('Shift calendar')")}${book&&app.resources.some(x=>x.id===book.id&&x.available)?button('Download binder',`downloadReference(${arg(book.file)})`):''}</div>`)+
+  card('Shifts and forms',shiftContent,newShift)+card('PQS tasks',renderPqsTasks(taskList,shifts))+advance;
+}
+
+function simpleRoleNav(){
+ const nav=(key,label,image)=>`<button class="${page===key||(key==='Daily PQS'&&['Training hub','Training path'].includes(page))?'active':''}" onclick="go(${arg(key)})">${icon(image)}${esc(label)}</button>`;
+ if(admin())return priorSidebar().replace(">Training</button>",">Trainee PQS</button>");
+ const trainee=mine();
+ const items=trainee?
+  [['Overview','Home','grid'],['Onboarding','Getting started','path'],['Daily PQS','My daily PQS','check'],['Shift workspace','Shift paperwork','shift'],['Shift calendar','Calendar','shift'],['Resources','Resources','file']]:
+  [['Overview','Home','grid'],['FTO academy','FTO course','book'],...(app.people.length?[['Daily PQS','Assigned trainees','check']]:[]),['Resources','Resources','file']];
+ return items.map(args=>nav(...args)).join('');
+}
+trainingHub=pqsWorkspace;
+dailyPqsView=pqsWorkspace;
+sidebarNavigation=simpleRoleNav;
+sectionNavigation=function(){return '';};
